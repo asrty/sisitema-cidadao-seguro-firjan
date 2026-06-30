@@ -1,7 +1,7 @@
 const express = require("express");
 const path = require("path");
 
-const { Cliente, Produto, Venda, Vendedor } = require("./models/classes");
+const { Agente, Cidadao, Bairro, Ocorrencia } = require("./models/classes");
 
 const app = express();
 const porta = 3000;
@@ -29,95 +29,83 @@ app.post("/cadastrar-professor", (req, res) => {
 //------------------------------
 // Rotas para cadastro
 //------------------------------
-app.post("/cadastrar-cliente", (req, res) => {
+
+app.post("/cadastrar-agente", (req, res) => {
+    const { nome, cpf, email, telefone, matricula, cargo, turno } = req.body;
+
+    const agente = new Agente(null, nome, cpf, email, telefone, matricula, cargo, turno);
+
+    agente.cadastrar((erro) => {
+        if (erro) {
+            console.log("Erro ao cadastrar agente:", erro);
+            return res.send("Erro ao cadastrar agente.");
+        }
+        res.redirect("/cadastro-agente.html?sucesso=true");
+    });
+});
+
+app.post("/cadastrar-cidadao", (req, res) => {
     const { nome, cpf, email, telefone, endereco, data_nascimento } = req.body;
 
-    const cliente = new Cliente(null, nome, cpf, email, telefone, endereco, data_nascimento);
+    const cidadao = new Cidadao(null, nome, cpf, email, telefone, endereco, data_nascimento);
 
-    cliente.cadastrar((erro) => {
+    cidadao.cadastrar((erro) => {
         if (erro) {
-            console.log("Erro ao cadastrar cliente:", erro);
-            return res.send("Erro ao cadastrar cliente.");
+            console.log("Erro ao cadastrar cidadao:", erro);
+            return res.send("Erro ao cadastrar cidadao.");
         }
-        res.redirect("/cadastro-cliente.html?sucesso=true");
+        res.redirect("/cadastro-cidadao.html?sucesso=true");
     });
 });
 
-app.post("/cadastrar-vendedor", (req, res) => {
-    const { nome, cpf, email, telefone, matricula, setor, comissao } = req.body;
 
-    const vendedor = new Vendedor(null, nome, cpf, email, telefone, matricula, setor, comissao);
-
-    vendedor.cadastrar((erro) => {
-        if (erro) {
-            console.log("Erro ao cadastrar vendedor:", erro);
-            return res.send("Erro ao cadastrar vendedor.");
-        }
-        res.redirect("/cadastro-vendedor.html?sucesso=true");
-    });
-});
-
-app.post("/cadastrar-produto", (req, res) => {
-    const { nome_produto, descricao, preco, quantidade_estoque, categoria } = req.body;
-
-    const produto = new Produto(null, nome_produto, descricao, preco, quantidade_estoque, categoria);
-
-    produto.cadastrar((erro) => {
-        if (erro) {
-            console.log("Erro ao cadastrar produto:", erro);
-            return res.send("Erro ao cadastrar produto.");
-        }
-        res.redirect("/cadastro-produto.html?sucesso=true");
-    });
-});
-
-app.post("/cadastrar-venda", (req, res) => {
-    const { id_cliente, id_vendedor, id_produto, quantidade, data_venda, valor_total } = req.body;
+app.post("/cadastrar-bairro", (req, res) => {
+    const { nome_bairro, zona, populacao_estimada, observacoes } = req.body;
     
-    const venda = new Venda(null, id_cliente, id_vendedor, id_produto, quantidade, data_venda, valor_total);
+    const bairro = new Bairro(null, nome_bairro, zona, populacao_estimada, observacoes);
 
-    venda.cadastrar((erro) => {
+    bairro.cadastrar((erro) => {
         if (erro) {
-            console.log("Erro ao cadastrar venda:", erro);
-            return res.send("Erro ao cadastrar venda.");
+            console.log("Erro ao cadastrar bairro:", erro);
+            return res.send("Erro ao cadastrar bairro.");
         }
-        res.redirect("/cadastro-venda.html?sucesso=true");
+        res.redirect("/cadastro-bairro.html?sucesso=true");
     });
 });
 
 //------------------------------
 // Rotas para buscar Dados
 //------------------------------
-app.get("/api/buscar-clientes", (req, res) => {
-    const clientes = new Cliente();
-    clientes.buscarDados((erro, clientes) => {
+app.get("/api/buscar-cidadaos", (req, res) => {
+    const cidadaos = new Cidadao();
+    cidadaos.buscarDados((erro, cidadaos) => {
         if (erro) {
-            console.log("Erro ao buscar clientes:", erro);
-            return res.send("Erro ao buscar clientes.");
+            console.log("Erro ao buscar cidadãos:", erro);
+            return res.send("Erro ao buscar cidadãos.");
         }
-        res.json(clientes);
+        res.json(cidadaos);
     });
 });
 
-app.get("/api/buscar-vendedores", (req, res) => {
-    const vendedores = new Vendedor();
-    vendedores.buscarDados((erro, vendedores) => {
+app.get("/api/buscar-agentes", (req, res) => {
+    const agentes = new Agente();
+    agentes.buscarDados((erro, agentes) => {
         if (erro) {
-            console.log("Erro ao buscar vendedores:", erro);
-            return res.send("Erro ao buscar vendedores.");
+            console.log("Erro ao buscar agentes:", erro);
+            return res.send("Erro ao buscar agentes.");
         }
-        res.json(vendedores);
+        res.json(agentes);
     });
 });
 
-app.get("/api/buscar-produtos", (req, res) => {
-    const produtos = new Produto();
-    produtos.buscarDados((erro, produtos) => {
+app.get("/api/buscar-bairros", (req, res) => {
+    const bairros = new Bairro();
+    bairros.buscarDados((erro, bairros) => {
         if (erro) {
-            console.log("Erro ao buscar produtos:", erro);
-            return res.send("Erro ao buscar produtos.");
+            console.log("Erro ao buscar bairros:", erro);
+            return res.send("Erro ao buscar bairros.");
         }
-        res.json(produtos);
+        res.json(bairros);
     });
 });
 

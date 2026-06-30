@@ -46,19 +46,56 @@ body {
     font-size: 15px;
 }
 
-.formulario button {
-    width: 100%;
-    padding: 12px;
-    background: #1976d2;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    font-size: 16px;
-    cursor: pointer;
+
+.form-group {
+    margin-bottom: 18px;
 }
 
-.formulario button:hover {
-    background: #0d47a1;
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+    color: #333;
+}
+
+input[type="text"],
+input[type="datetime-local"],
+select,
+textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #1a4f7c;
+    box-shadow: 0 0 5px rgba(26, 79, 124, 0.3);
+}
+
+.btn-submit {
+    background-color: #0289ff;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    width: 100%;
+    transition: background-color 0.2s;
+}
+
+.btn-submit:hover {
+    background-color: #113554;
 }
 
 /* Container principal com scroll horizontal para telas pequenas */

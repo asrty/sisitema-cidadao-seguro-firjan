@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Cidadão Seguro - Cadastro de Ocorrência</title>
+    
+    <link rel="stylesheet" href="css/style.css">
+    <script src="scripts/padrao.js"></script>
+</head>
+<body>
+
+ <main class="container">
+    
+    <form class="formulario" action="/cadastrar-ocorrencia" method="POST">
+        
+        <h2>Novo Registro de Ocorrência</h2>
+        <!-- Vínculo com Cidadão (Chave Estrangeira: id_cidadao) -->
+        <div class="form-group">
+            <label for="id_cidadao">Cidadão Solicitante:</label>
+            <select id="cidadao" name="id_cidadao" required>
+                <option value="" disabled selected>Selecione o cidadão que está registrando...</option>
+                <!-- Simulando dados vindos do banco de dados -->
+                <option value="1">João Silva (CPF: 123.***.***-00)</option>
+                <option value="2">Maria Oliveira (CPF: 987.***.***-11)</option>
+            </select>
+        </div>
+
+        <!-- Vínculo com Agente de Segurança (Chave Estrangeira: id_agente) -->
+        <div class="form-group">
+            <label for="id_agente">Agente de Segurança Responsável:</label>
+            <select id="agente" name="id_agente" required>
+                <option value="" disabled selected>Selecione o agente responsável pelo atendimento...</option>
+                <!-- Simulando dados vindos do banco de dados -->
+                <option value="10">Carlos Souza (Policial - Matrícula: AG-9876)</option>
+                <option value="11">Fernanda Lima (Guardas - Matrícula: AG-5432)</option>
+            </select>
+        </div>
+
+        <!-- Vínculo com Bairro (Chave Estrangeira: id_bairro) -->
+        <div class="form-group">
+            <label for="id_bairro">Bairro do Incidente:</label>
+            <select id="bairro" name="id_bairro" required>
+                <option value="" disabled selected>Selecione o bairro da ocorrência...</option>
+                <!-- Simulando dados vindos do banco de dados -->
+                <option value="101">Centro (Zona Central)</option>
+                <option value="102">Copacabana (Zona Sul)</option>
+                <option value="103">Tijuca (Zona Norte)</option>
+            </select>
+        </div>
+
+        <!-- Tipo de Ocorrência -->
+        <div class="form-group">
+            <label for="tipo_ocorrencia">Tipo de Ocorrência:</label>
+            <select id="tipo_ocorrencia" name="tipo_ocorrencia" required>
+                <option value="" disabled selected>Selecione o tipo de incidente...</option>
+                <option value="Roubo">Roubo</option>
+                <option value="Vandalismo">Vandalismo</option>
+                <option value="Perturbação">Perturbação</option>
+                <option value="Incêndio">Incêndio</option>
+                <option value="Outros">Outros</option>
+            </select>
+        </div>
+
+        <!-- Data e Hora (Corresponde ao DATETIME do Banco) -->
+        <div class="form-group">
+            <label for="data_hora">Data e Hora do Fato:</label>
+            <input type="datetime-local" id="data_hora" name="data_hora" required>
+        </div>
+
+        <!-- Restrição Dinâmica de Status direto no HTML -->
+        <div class="form-group">
+            <label for="status">Status da Ocorrência:</label>
+            <select id="status" name="status" required>
+                <option value="Aberta" selected>Aberta</option>
+                <option value="Em atendimento">Em atendimento</option>
+                <option value="Encerrada">Encerrada</option>
+            </select>
+        </div>
+
+        <!-- Descrição Detalhada -->
+        <div class="form-group">
+            <label for="descricao">Descrição dos Fatos:</label>
+            <textarea id="descricao" name="descricao" placeholder="Descreva detalhadamente o ocorrido..." required></textarea>
+        </div>
+
+        <!-- Botão de Envio -->
+        <button type="submit" class="btn-submit">Registrar Ocorrência</button>
+
+    </form>
+</main>
+
+<script>
+    const parametros = new URLSearchParams(window.location.search);
+
+    if (parametros.get("sucesso") === "true") {
+        alert("Ocorrência cadastrada com sucesso!");
+        window.location.replace("/")
+    }
+
+    async function carregarCidadao() {
+        const selectCidadao = document.getElementById("cidadao");
+
+        try {
+            const resposta = await fetch("/api/buscar-cidadaos");
+
+            if (!resposta.ok) {
+                throw new Error(`Erro HTTP: ${resposta.status}`);
+            }
+
+            const cidadaos = await resposta.json();
+
+            selectCidadao.innerHTML = `
+                <option value="">Selecione um cidadão</option>
+            `;
+
+            if (cidadaos.length === 0) {
+                selectCidadao.innerHTML = `
+                    <option value="">
+                        Nenhum cidadão cadastrado
+                    </option>
+                `;
+
+                selectCidadao.disabled = true;
+                return;
+            }
+
+            cidadaos.forEach((cidadao) => {
+                const opcao = document.createElement("option");
+
+                opcao.value = cidadao.id_cidadao;
+                opcao.textContent = `${cidadao.nome} — ${cidadao.cpf}`;
+
+                selectCidadao.appendChild(opcao);
+            });
+        } catch (erro) {
+            console.error("Erro ao carregar cidadãos:", erro);
+
+            selectCidadao.innerHTML = `
+                <option value="">
+                    Erro ao carregar cidadãos
+                </option>
+            `;
+
+            selectCidadao.disabled = true;
+        }
+    }
+
+    async function carregarAgentes() {
+        const selectAgente = document.getElementById("agente");
+
+        try {
+            const resposta = await fetch("/api/buscar-agentes");
+
+            if (!resposta.ok) {
+                throw new Error(`Erro HTTP: ${resposta.status}`);
+            }
+
+            const agentes = await resposta.json();
+
+            selectAgente.innerHTML = `
+                <option value="">Selecione um agente</option>
+            `;
+
+            if (agentes.length === 0) {
+                selectAgente.innerHTML = `
+                    <option value="">
+                        Nenhum agente cadastrado
+                    </option>
+                `;
+
+                selectAgente.disabled = true;
+                return;
+            }
+
+            agentes.forEach((agente) => {
+                const opcao = document.createElement("option");
+
+                opcao.value = agente.id_agente;
+                opcao.textContent = `${agente.nome} — ${agente.cpf}`;
+
+                selectAgente.appendChild(opcao);
+            });
+        } catch (erro) {
+            console.error("Erro ao carregar agentes:", erro);
+
+            selectAgente.innerHTML = `
+                <option value="">
+                    Erro ao carregar agentes
+                </option>
+            `;
+
+            selectAgente.disabled = true;
+        }
+    }
+
+    async function carregarBairros() {
+        const selectBairro = document.getElementById("bairro");
+
+        try {
+            const resposta = await fetch("/api/buscar-bairros");
+
+            if (!resposta.ok) {
+                throw new Error(`Erro HTTP: ${resposta.status}`);
+            }
+
+            const bairros = await resposta.json();
+
+            selectBairro.innerHTML = `
+                <option value="">Selecione um bairro</option>
+            `;
+
+            if (bairros.length === 0) {
+                selectBairro.innerHTML = `
+                    <option value="">
+                        Nenhum bairro cadastrado
+                    </option>
+                `;
+
+                selectBairro.disabled = true;
+                return;
+            }
+
+            bairros.forEach((bairro) => {
+                const opcao = document.createElement("option");
+
+                opcao.value = bairro.id_bairro;
+                opcao.textContent = `${bairro.nome_bairro} (${bairro.zona})`;
+
+                selectBairro.appendChild(opcao);
+            });
+        } catch (erro) {
+            console.error("Erro ao carregar bairros:", erro);
+
+            selectBairro.innerHTML = `
+                <option value="">
+                    Erro ao carregar bairros
+                </option>
+            `;
+
+            selectBairro.disabled = true;
+        }
+    }
+
+
+carregarCidadao();
+carregarAgentes();
+carregarBairros();
+</script>
+</body>
+</html>
